@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import PostCreate, PostUpdate, PostOut, PostDetail
 from app.services import post_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 
 router = APIRouter(prefix="/api/posts", tags=["文章"])
 
@@ -40,7 +40,7 @@ def get_post(slug: str, session: Session = Depends(get_session)):
 def create_post(
     data: PostCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return post_service.create_post(session, data)
 
@@ -50,7 +50,7 @@ def update_post(
     post_id: int,
     data: PostUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return post_service.update_post(session, post_id, data)
 
@@ -69,7 +69,7 @@ def unlike_post(post_id: int, session: Session = Depends(get_session)):
 def delete_post(
     post_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     post_service.delete_post(session, post_id)
     return {"ok": True}

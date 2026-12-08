@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import CategoryCreate, CategoryUpdate, CategoryOut
 from app.services import category_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 
 router = APIRouter(prefix="/api/categories", tags=["分类"])
 
@@ -18,7 +18,7 @@ def list_categories(session: Session = Depends(get_session)):
 def create_category(
     data: CategoryCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return category_service.create_category(session, data)
 
@@ -28,7 +28,7 @@ def update_category(
     cat_id: int,
     data: CategoryUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return category_service.update_category(session, cat_id, data)
 
@@ -37,7 +37,7 @@ def update_category(
 def delete_category(
     cat_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     category_service.delete_category(session, cat_id)
     return {"ok": True}

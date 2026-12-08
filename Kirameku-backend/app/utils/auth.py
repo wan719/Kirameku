@@ -30,4 +30,8 @@ def decode_token(token: str) -> dict:
 
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
-    return decode_token(credentials.credentials)
+    claims = decode_token(credentials.credentials)
+    subject = claims.get("sub")
+    if claims.get("type") is not None or not isinstance(subject, str) or not subject:
+        raise HTTPException(status_code=401, detail="需要本地账号登录")
+    return claims

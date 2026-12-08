@@ -126,6 +126,8 @@ def _get_github_user(request: Request, session: Session) -> GitHubUser:
     token = auth[7:]
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "github":
+            raise ValueError("Unexpected token type")
         user_id = int(payload["sub"])
     except Exception:
         raise HTTPException(401, "登录已过期，请重新登录")
@@ -143,6 +145,8 @@ def get_github_user_optional(request: Request, session: Session) -> GitHubUser |
     try:
         token = auth[7:]
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "github":
+            return None
         user_id = int(payload["sub"])
         return session.get(GitHubUser, user_id)
     except Exception:

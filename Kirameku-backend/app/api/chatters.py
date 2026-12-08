@@ -8,7 +8,7 @@ from app.schemas import (
 )
 from app.schemas.comment import CommentAdminUpdate
 from app.services import chatter_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 from app.api.github_auth import get_github_user_optional
 
 router = APIRouter(prefix="/api/chatters", tags=["说说"])
@@ -63,7 +63,7 @@ def admin_list_chatters(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=200),
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return chatter_service.get_chatters(session, status, page, size)
 
@@ -72,7 +72,7 @@ def admin_list_chatters(
 def create_chatter(
     data: ChatterCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return chatter_service.create_chatter(session, data)
 
@@ -85,7 +85,7 @@ def admin_list_chatter_comments(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return chatter_service.get_chatter_comments_admin(session, status, page, size)
 
@@ -95,7 +95,7 @@ def update_chatter_comment_status(
     comment_id: int,
     data: CommentAdminUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return chatter_service.update_chatter_comment_status(session, comment_id, data.status)
 
@@ -104,7 +104,7 @@ def update_chatter_comment_status(
 def delete_chatter_comment(
     comment_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     chatter_service.delete_chatter_comment(session, comment_id)
     return {"ok": True}
@@ -142,7 +142,7 @@ def update_chatter(
     chatter_id: int,
     data: ChatterUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return chatter_service.update_chatter(session, chatter_id, data)
 
@@ -151,7 +151,7 @@ def update_chatter(
 def delete_chatter(
     chatter_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     chatter_service.delete_chatter(session, chatter_id)
     return {"ok": True}

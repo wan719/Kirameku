@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import MessageCreate, MessageOut, MessageAdminUpdate
 from app.services import message_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 from app.api.github_auth import _get_github_user, get_github_user_optional
 
 router = APIRouter(prefix="/api/messages", tags=["留言板"])
@@ -63,7 +63,7 @@ def unlike_message(
 def admin_message_count(
     status: str | None = None,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return {"count": message_service.get_message_count(session, status)}
 
@@ -74,7 +74,7 @@ def admin_list_messages(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return message_service.get_messages(session, status, page, size)
 
@@ -84,7 +84,7 @@ def update_message_status(
     msg_id: int,
     data: MessageAdminUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return message_service.update_message_status(session, msg_id, data.status)
 
@@ -93,7 +93,7 @@ def update_message_status(
 def delete_message(
     msg_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     message_service.delete_message(session, msg_id)
     return {"ok": True}

@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import FriendLinkCreate, FriendLinkUpdate, FriendLinkOut
 from app.services import friend_link_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 
 router = APIRouter(prefix="/api/friend-links", tags=["友链"])
 
@@ -17,7 +17,7 @@ def list_friend_links(session: Session = Depends(get_session)):
 @router.get("/admin", response_model=list[FriendLinkOut])
 def admin_list_friend_links(
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return friend_link_service.get_friend_links(session, approved_only=False)
 
@@ -26,7 +26,7 @@ def admin_list_friend_links(
 def create_friend_link(
     data: FriendLinkCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return friend_link_service.create_friend_link(session, data)
 
@@ -36,7 +36,7 @@ def update_friend_link(
     link_id: int,
     data: FriendLinkUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return friend_link_service.update_friend_link(session, link_id, data)
 
@@ -45,7 +45,7 @@ def update_friend_link(
 def delete_friend_link(
     link_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     friend_link_service.delete_friend_link(session, link_id)
     return {"ok": True}
