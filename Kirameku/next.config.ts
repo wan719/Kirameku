@@ -1,17 +1,21 @@
 import type { NextConfig } from "next";
 
+const backend = process.env.KIRAMEKU_API_ORIGIN || "http://127.0.0.1:8000";
+
 const nextConfig: NextConfig = {
+  output: "standalone",
   compress: true,
+  generateBuildId: async () => process.env.KIRAMEKU_GIT_SHA ?? null,
 
   async rewrites() {
     return [
       {
         source: "/api/:path*",
-        destination: "http://127.0.0.1:8000/api/:path*",
+        destination: `${backend}/api/:path*`,
       },
       {
         source: "/uploads/:path*",
-        destination: "http://127.0.0.1:8000/uploads/:path*",
+        destination: `${backend}/uploads/:path*`,
       },
     ];
   },

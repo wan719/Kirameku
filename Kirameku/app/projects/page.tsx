@@ -1,12 +1,46 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { projects } from "./projectsData";
+import { projects as fallbackProjects, type Project } from "./projectsData";
+import { getProjects, type ProjectItem } from "../api/projects";
 import { FolderGit2, ExternalLink } from "lucide-react";
+
+function toProject(item: ProjectItem): Project {
+  return {
+    id: item.slug,
+    name: item.name,
+    description: item.description,
+    longDescription: item.long_description,
+    coverImage: item.cover_image,
+    techStack: item.tech_stack,
+    links: {
+      github: item.link_github,
+      gitee: item.link_gitee,
+      live: item.link_live,
+      docs: item.link_docs,
+    },
+    featured: item.is_featured,
+    status: item.status as Project["status"],
+    statusLabel: item.status_label,
+  };
+}
 
 export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [projects, setProjects] = useState<Project[]>(fallbackProjects);
+
+  useEffect(() => {
+    let active = true;
+    getProjects()
+      .then((items) => {
+        if (active) setProjects(items.map(toProject));
+      })
+      .catch(() => {
+        // 本地未启动后端时仍可展示仓库内的项目资料。
+      });
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!searchQuery.trim()) return projects;
@@ -17,7 +51,7 @@ export default function ProjectsPage() {
         p.description.toLowerCase().includes(q) ||
         p.techStack.some((t) => t.toLowerCase().includes(q))
     );
-  }, [searchQuery]);
+  }, [searchQuery, projects]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12 relative z-10">
@@ -30,7 +64,7 @@ export default function ProjectsPage() {
           </h1>
         </div>
         <p className="text-slate-600 dark:text-slate-300 font-medium text-xs md:text-sm">
-          从零到一，用代码构建的每一份作品
+          我做过的应用与课程项目
         </p>
       </div>
 

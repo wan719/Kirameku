@@ -1,8 +1,11 @@
 import HomeClient from "./HomeClient";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.KIRAMEKU_API_ORIGIN || "http://127.0.0.1:8000";
 
 async function fetchProfileData() {
+  if (process.env.KIRAMEKU_BUILD_STATIC === "1") {
+    return { postCount: 0, chatterCount: 0, photoCount: 0 };
+  }
   try {
     const [postsRes, chattersRes, albums] = await Promise.all([
       fetch(`${API}/api/posts/count?status=published`, { next: { revalidate: 60 } }).then((r) => r.json()),
