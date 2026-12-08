@@ -11,7 +11,9 @@ from app.models.snippet import Snippet
 from app.schemas.snippet import SnippetCreate, SnippetUpdate
 from app.services import snippet_service
 from app.api.snippets import router
-from app.deps import get_current_user, get_session
+from app.deps import get_session
+from app.models import User
+from app.utils.auth import create_token
 
 
 class SnippetTests(unittest.TestCase):
@@ -19,7 +21,7 @@ class SnippetTests(unittest.TestCase):
         self.engine = create_engine(
             "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
         )
-        SQLModel.metadata.create_all(self.engine, tables=[Snippet.__table__])
+        SQLModel.metadata.create_all(self.engine, tables=[Snippet.__table__, User.__table__])
         self.session = Session(self.engine)
 
     def tearDown(self):
@@ -67,15 +69,18 @@ class SnippetTests(unittest.TestCase):
         app.dependency_overrides[get_session] = lambda: self.session
         client = TestClient(app)
         self.assertIn(client.get("/api/snippets/admin").status_code, (401, 403))
-        app.dependency_overrides[get_current_user] = lambda: {"sub": "test"}
-        created = client.post("/api/snippets", json={"content": "hello", "category": "游戏"})
+        self.session.add(User(username="test", hashed_password="unused-fixture", is_admin=True))
+        self.session.commit()
+        token = create_token({"sub": "test", "admin": True})
+        admin = {"Authorization": f"Bearer {token}"}
+        created = client.post("/api/snippets", json={"content": "hello", "category": "游戏"}, headers=admin)
         self.assertEqual(created.status_code, 200)
         item_id = created.json()["id"]
         self.assertEqual(client.get("/api/snippets").json(), [])
-        self.assertEqual(len(client.get("/api/snippets/admin").json()), 1)
-        self.assertEqual(client.put(f"/api/snippets/{item_id}", json={"status": "published"}).status_code, 200)
+        self.assertEqual(len(client.get("/api/snippets/admin", headers=admin).json()), 1)
+        self.assertEqual(client.put(f"/api/snippets/{item_id}", json={"status": "published"}, headers=admin).status_code, 200)
         self.assertEqual(len(client.get("/api/snippets").json()), 1)
-        self.assertEqual(client.put(f"/api/snippets/{item_id}", json={"status": None}).status_code, 422)
+        self.assertEqual(client.put(f"/api/snippets/{item_id}", json={"status": None}, headers=admin).status_code, 422)
 
 
 if __name__ == "__main__":

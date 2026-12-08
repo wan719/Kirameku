@@ -1,8 +1,10 @@
 import HomeClient from "./HomeClient";
+import { connection } from "next/server";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.KIRAMEKU_API_ORIGIN || "http://127.0.0.1:8000";
 
 async function fetchProfileData() {
+  await connection();
   try {
     const [postsRes, chattersRes, albums] = await Promise.all([
       fetch(`${API}/api/posts/count?status=published`, { next: { revalidate: 60 } }).then((r) => r.json()),

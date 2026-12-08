@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
@@ -7,19 +7,20 @@ from app.models import User
 from app.schemas import LoginRequest
 from app.config import ACCESS_TOKEN_EXPIRE_HOURS
 from app.deps import get_current_user
-from app.utils.auth import verify_password, create_token, hash_password
+from app.utils.auth import verify_password, create_token
+from app.utils.login_rate_limit import limit_login_attempts
 
 router = APIRouter(prefix="/api/auth", tags=["认证"])
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(limit_login_attempts)])
 def login(req: LoginRequest, session: Session = Depends(get_session)):
     user = session.exec(select(User).where(User.username == req.username)).first()
     if not user or not verify_password(req.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
 
     token = create_token({"sub": user.username, "admin": user.is_admin})
-    expires = datetime.utcnow() + timedelta(hours=ACCESS_TOKEN_EXPIRE_HOURS)
+    expires = datetime.now(timezone.utc) + timedelta(hours=ACCESS_TOKEN_EXPIRE_HOURS)
 
     return {
         "code": 0,

@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import AlbumCreate, AlbumUpdate, AlbumOut, PhotoCreate, PhotoOut
 from app.services import album_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 
 router = APIRouter(prefix="/api/albums", tags=["相册"])
 
@@ -28,7 +28,7 @@ def get_album_photos(album_id: int, session: Session = Depends(get_session)):
 def create_album(
     data: AlbumCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return album_service.create_album(session, data)
 
@@ -38,7 +38,7 @@ def update_album(
     album_id: int,
     data: AlbumUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return album_service.update_album(session, album_id, data)
 
@@ -47,7 +47,7 @@ def update_album(
 def delete_album(
     album_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     album_service.delete_album(session, album_id)
     return {"ok": True}
@@ -57,7 +57,7 @@ def delete_album(
 def add_photo(
     data: PhotoCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return album_service.add_photo(session, data)
 
@@ -66,7 +66,7 @@ def add_photo(
 def delete_photo(
     photo_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     album_service.delete_photo(session, photo_id)
     return {"ok": True}
