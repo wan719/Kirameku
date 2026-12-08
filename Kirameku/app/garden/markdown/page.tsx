@@ -8,6 +8,7 @@ import { markdown } from "@codemirror/lang-markdown";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { keymap } from "@codemirror/view";
 import { marked } from "marked";
+import { sanitizeMarkdownHtml } from "@/lib/markdown-html";
 
 const fadeIn = {
   hidden: { opacity: 0, scale: 0.85 },
@@ -77,12 +78,8 @@ export default function MarkdownPage() {
   const [charCount, setCharCount] = useState(0);
 
   const updatePreview = useCallback((doc: string) => {
-    const rendered = marked(doc, { breaks: true, gfm: true });
-    if (typeof rendered === "string") {
-      setHtml(rendered);
-    } else {
-      rendered.then(setHtml);
-    }
+    const rendered = marked.parse(doc, { async: false, breaks: true, gfm: true });
+    setHtml(sanitizeMarkdownHtml(rendered));
     // word & char count
     const text = doc.replace(/[#*`~\[\]()>|\-_{}!]/g, "").trim();
     setCharCount(doc.length);

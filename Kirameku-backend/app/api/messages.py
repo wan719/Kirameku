@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/messages", tags=["留言板"])
 
 # ---- 公开接口 ----
 
-@router.get("", response_model=list[MessageOut])
+@router.get("", response_model=list[MessageOut], response_model_exclude_unset=True)
 def list_messages(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -76,7 +76,7 @@ def admin_list_messages(
     session: Session = Depends(get_session),
     _: dict = Depends(get_current_admin),
 ):
-    return message_service.get_messages(session, status, page, size)
+    return message_service.get_messages(session, status, page, size, include_ip=True)
 
 
 @router.put("/{msg_id}/status")

@@ -18,17 +18,48 @@ def list_posts(
     size: int = Query(10, ge=1, le=200),
     session: Session = Depends(get_session),
 ):
+    if status not in (None, "", "published"):
+        return []
+    return post_service.get_posts(session, "published", category, tag, page, size)
+
+
+@router.get("/admin/list", response_model=list[PostOut], dependencies=[Depends(get_current_admin)])
+def admin_list_posts(
+    status: str | None = None,
+    category: str | None = None,
+    tag: str | None = None,
+    page: int = Query(1, ge=1),
+    size: int = Query(10, ge=1, le=200),
+    session: Session = Depends(get_session),
+):
     return post_service.get_posts(session, status, category, tag, page, size)
 
 
 @router.get("/count")
 def post_count(status: str | None = None, session: Session = Depends(get_session)):
+    if status not in (None, "", "published"):
+        return {"count": 0}
+    return {"count": post_service.count_posts(session, "published")}
+
+
+@router.get("/admin/count", dependencies=[Depends(get_current_admin)])
+def admin_post_count(status: str | None = None, session: Session = Depends(get_session)):
     return {"count": post_service.count_posts(session, status)}
+
+
+@router.get("/admin/detail/{post_id}", response_model=PostDetail, dependencies=[Depends(get_current_admin)])
+def admin_get_post_by_id(post_id: int, session: Session = Depends(get_session)):
+    return post_service.get_post_by_id(session, post_id)
+
+
+@router.get("/admin/slug/{slug}", response_model=PostDetail, dependencies=[Depends(get_current_admin)])
+def admin_get_post_by_slug(slug: str, session: Session = Depends(get_session)):
+    return post_service.get_post_by_slug(session, slug, published_only=False)
 
 
 @router.get("/detail/{post_id}", response_model=PostDetail)
 def get_post_by_id(post_id: int, session: Session = Depends(get_session)):
-    return post_service.get_post_by_id(session, post_id)
+    return post_service.get_post_by_id(session, post_id, published_only=True)
 
 
 @router.get("/{slug}", response_model=PostDetail)

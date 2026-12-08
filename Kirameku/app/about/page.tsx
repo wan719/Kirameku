@@ -8,6 +8,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeStringify from "rehype-stringify";
 import "highlight.js/styles/atom-one-dark.css";
 import { siteConfig } from "@/siteConfig";
+import { sanitizeMarkdownHtml } from "@/lib/markdown-html";
 import FadeIn from "@/components/ui/FadeIn";
 
 export default async function AboutPage() {
@@ -28,7 +29,7 @@ export default async function AboutPage() {
       .use(rehypeStringify, { allowDangerousHtml: true })
       .process(content);
 
-    contentHtml = processedContent.toString();
+    contentHtml = sanitizeMarkdownHtml(processedContent.toString());
   } catch (e) {
     console.error("读取 about.md 失败", e);
   }

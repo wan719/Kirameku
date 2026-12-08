@@ -30,7 +30,9 @@ def chatter_count(
     status: str = "published",
     session: Session = Depends(get_session),
 ):
-    return {"count": chatter_service.count_chatters(session, status)}
+    if status not in ("", "published"):
+        return {"count": 0}
+    return {"count": chatter_service.count_chatters(session, "published")}
 
 
 @router.get("/{chatter_id}/comments", response_model=list[ChatterCommentOut])
@@ -66,6 +68,16 @@ def admin_list_chatters(
     _: dict = Depends(get_current_admin),
 ):
     return chatter_service.get_chatters(session, status, page, size)
+
+
+@router.get("/admin/count", dependencies=[Depends(get_current_admin)])
+def admin_chatter_count(status: str | None = None, session: Session = Depends(get_session)):
+    return {"count": chatter_service.count_chatters(session, status)}
+
+
+@router.get("/admin/{chatter_id}", response_model=ChatterOut, dependencies=[Depends(get_current_admin)])
+def admin_get_chatter(chatter_id: int, session: Session = Depends(get_session)):
+    return chatter_service.get_chatter_by_id(session, chatter_id)
 
 
 @router.post("", response_model=ChatterOut)
@@ -124,7 +136,7 @@ def unlike_chatter_comment(comment_id: int, session: Session = Depends(get_sessi
 
 @router.get("/{chatter_id}", response_model=ChatterOut)
 def get_chatter(chatter_id: int, session: Session = Depends(get_session)):
-    return chatter_service.get_chatter_by_id(session, chatter_id)
+    return chatter_service.get_chatter_by_id(session, chatter_id, published_only=True)
 
 
 @router.post("/{chatter_id}/like")
