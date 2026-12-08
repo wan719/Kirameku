@@ -3,7 +3,7 @@
 export const siteConfig = {
   // 网站标题与博主信息
   title: "Wanの小站",
-  url: "https://boke.hiromu.top",
+  url: "https://kirameku.art",
   authorName: "Wan",
   bio: "软件工程大三学生，喜欢开发、跑步、游戏，也在探索大模型 Agent。",
 
