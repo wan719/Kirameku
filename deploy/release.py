@@ -176,7 +176,7 @@ def build_release(revision, output_dir):
         python = sync_python(temporary / "test-env", api / "requirements.lock")
         run(str(python), "-m", "unittest", "discover", "-s", "tests", cwd=api, env=fixture_env())
         web_env = os.environ.copy()
-        web_env.update(KIRAMEKU_GIT_SHA=commit, KIRAMEKU_BUILD_STATIC="1",
+        web_env.update(KIRAMEKU_GIT_SHA=commit,
                        KIRAMEKU_API_ORIGIN="http://127.0.0.1:8000",
                        NEXT_PUBLIC_API_URL="", NEXT_TELEMETRY_DISABLED="1")
         admin = api / "admin"

@@ -1,12 +1,11 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { siteConfig } from "@/siteConfig";
 import { marked } from "marked";
 import { sanitizeMarkdownHtml } from "@/lib/markdown-html";
 import type { PostItem } from "@/app/api/posts";
 
-export const revalidate = 3600;
-
 const BACKEND_URL = process.env.KIRAMEKU_API_ORIGIN || "http://127.0.0.1:8000";
+const fetchOptions = { next: { revalidate: 3600 } };
 
 const FEED_AUTHOR = `guh982719@gmail.com (${siteConfig.authorName})`;
 
@@ -15,9 +14,11 @@ interface PostDetail extends PostItem {
 }
 
 export async function GET() {
+  await connection();
   try {
     const listRes = await fetch(
-      `${BACKEND_URL}/api/posts?status=published&size=10`
+      `${BACKEND_URL}/api/posts?status=published&size=10`,
+      fetchOptions
     );
     if (!listRes.ok) throw new Error(`Backend returned ${listRes.status}`);
     const posts: PostItem[] = await listRes.json();
@@ -25,7 +26,7 @@ export async function GET() {
     // 并行拉取每篇文章的全文（markdown content）
     const detailResults = await Promise.allSettled(
       posts.map((p) =>
-        fetch(`${BACKEND_URL}/api/posts/${encodeURIComponent(p.slug)}`).then(
+        fetch(`${BACKEND_URL}/api/posts/${encodeURIComponent(p.slug)}`, fetchOptions).then(
           (r) => r.json() as Promise<PostDetail>
         )
       )
