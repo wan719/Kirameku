@@ -58,7 +58,7 @@ export const siteConfig = {
     { name: "Tailwind 4", color: "text-teal-400" },
   ],
   icpConfig: {
-    name: "",
+    name: "渝ICP备2026013097号-2",
     link: "https://beian.miit.gov.cn/",
   },
   moeIcpConfig: {
