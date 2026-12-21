@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlmodel import Session
 
-from app.deps import get_session, get_current_user
+from app.deps import get_session, get_current_admin
 from app.schemas.bookmark import (
     BookmarkCategoryCreate, BookmarkCategoryUpdate, BookmarkCategoryOut,
     BookmarkSiteCreate, BookmarkSiteUpdate, BookmarkSiteOut, BookmarkFull,
@@ -29,7 +29,7 @@ def list_categories(session: Session = Depends(get_session)):
 def create_category(
     data: BookmarkCategoryCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return bookmark_service.create_category(session, data)
 
@@ -39,7 +39,7 @@ def update_category(
     cat_id: int,
     data: BookmarkCategoryUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return bookmark_service.update_category(session, cat_id, data)
 
@@ -48,7 +48,7 @@ def update_category(
 def delete_category(
     cat_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     bookmark_service.delete_category(session, cat_id)
     return {"ok": True}
@@ -68,7 +68,7 @@ def list_sites(
 def create_site(
     data: BookmarkSiteCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return bookmark_service.create_site(session, data)
 
@@ -78,7 +78,7 @@ def update_site(
     site_id: int,
     data: BookmarkSiteUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return bookmark_service.update_site(session, site_id, data)
 
@@ -87,7 +87,7 @@ def update_site(
 def delete_site(
     site_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     bookmark_service.delete_site(session, site_id)
     return {"ok": True}

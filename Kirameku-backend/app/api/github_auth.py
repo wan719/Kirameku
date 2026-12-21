@@ -4,10 +4,10 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session
-from jose import jwt
 
 from app.deps import get_session
-from app.config import GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SECRET_KEY, ALGORITHM
+from app.config import GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET
+from app.utils.auth import create_token, decode_token
 from app.models.github_user import GitHubUser
 
 router = APIRouter(prefix="/api/auth/github", tags=["GitHub 登录"])
@@ -16,11 +16,14 @@ router = APIRouter(prefix="/api/auth/github", tags=["GitHub 登录"])
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "https://boke.hiromu.top")
 
 
-@router.get("/login")
+def require_oauth_config() -> None:
+    if not GITHUB_CLIENT_ID or not GITHUB_CLIENT_SECRET:
+        raise HTTPException(503, "GitHub 登录暂未启用")
+
+
+@router.get("/login", dependencies=[Depends(require_oauth_config)])
 def github_login():
     """跳转到 GitHub 授权页"""
-    if not GITHUB_CLIENT_ID:
-        raise HTTPException(500, "未配置 GITHUB_CLIENT_ID")
     url = (
         f"https://github.com/login/oauth/authorize"
         f"?client_id={GITHUB_CLIENT_ID}"
@@ -29,7 +32,7 @@ def github_login():
     return RedirectResponse(url)
 
 
-@router.get("/callback")
+@router.get("/callback", dependencies=[Depends(require_oauth_config)])
 def github_callback(
     code: str,
     request: Request,
@@ -92,11 +95,7 @@ def github_callback(
         session.refresh(db_user)
 
     # 4. 签发 JWT
-    token = jwt.encode(
-        {"sub": str(db_user.id), "login": db_user.login, "type": "github"},
-        SECRET_KEY,
-        algorithm=ALGORITHM,
-    )
+    token = create_token({"sub": str(db_user.id), "login": db_user.login, "type": "github"})
 
     # 5. 重定向回前端统一回调页，把 token 带上（通过 query param）
     redirect_url = f"{FRONTEND_ORIGIN}/auth/callback?token={token}"
@@ -125,9 +124,11 @@ def _get_github_user(request: Request, session: Session) -> GitHubUser:
         raise HTTPException(401, "未登录")
     token = auth[7:]
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = decode_token(token)
+        if payload.get("type") != "github":
+            raise ValueError("Unexpected token type")
         user_id = int(payload["sub"])
-    except Exception:
+    except (HTTPException, KeyError, TypeError, ValueError):
         raise HTTPException(401, "登录已过期，请重新登录")
     user = session.get(GitHubUser, user_id)
     if not user:
@@ -142,8 +143,10 @@ def get_github_user_optional(request: Request, session: Session) -> GitHubUser |
         return None
     try:
         token = auth[7:]
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = decode_token(token)
+        if payload.get("type") != "github":
+            return None
         user_id = int(payload["sub"])
         return session.get(GitHubUser, user_id)
-    except Exception:
+    except (HTTPException, KeyError, TypeError, ValueError):
         return None

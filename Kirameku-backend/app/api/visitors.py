@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends, Query, Request
 from sqlmodel import Session
 
-from app.deps import get_session
+from app.deps import get_current_admin, get_session
 from app.services import visitor_service
 
 router = APIRouter(prefix="/api/visitors", tags=["访客记录"])
 
 
-@router.get("")
+@router.get("", dependencies=[Depends(get_current_admin)])
 def list_recent_visitors(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -58,7 +58,7 @@ def record_visitor(
     return {"code": 0, "message": "ok"}
 
 
-@router.delete("/{visitor_id}")
+@router.delete("/{visitor_id}", dependencies=[Depends(get_current_admin)])
 def delete_visitor(
     visitor_id: int,
     session: Session = Depends(get_session),
@@ -68,7 +68,7 @@ def delete_visitor(
     return {"code": 0, "message": "ok"}
 
 
-@router.delete("")
+@router.delete("", dependencies=[Depends(get_current_admin)])
 def clear_visitors(session: Session = Depends(get_session)):
     """清空所有访客记录"""
     visitor_service.clear_visitors(session)

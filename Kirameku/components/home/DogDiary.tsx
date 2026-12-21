@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 type Snippet = { id: number; content: string; category: string };
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_API_URL || "";
 
 async function loadSnippets(): Promise<Snippet[]> {
   const res = await fetch(`${API}/api/snippets`, { cache: "no-store" });

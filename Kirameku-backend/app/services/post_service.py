@@ -120,19 +120,27 @@ def get_posts(
     return [_post_to_dict(p, session) for p in posts]
 
 
-def get_post_by_slug(session: Session, slug: str) -> dict:
+def get_post_by_slug(session: Session, slug: str, *, published_only: bool = True) -> dict:
     post = session.exec(select(Post).where(Post.slug == slug)).first()
-    if not post:
+    if not post or (published_only and post.status != "published"):
         raise HTTPException(status_code=404, detail="文章不存在")
-    post.views += 1
-    session.add(post)
-    session.commit()
-    session.refresh(post)
+    if published_only:
+        post.views += 1
+        session.add(post)
+        session.commit()
+        session.refresh(post)
     return _post_to_dict(post, session)
 
 
-def get_post_by_id(session: Session, post_id: int) -> dict:
+def require_published_post(session: Session, post_id: int) -> Post:
     post = session.get(Post, post_id)
+    if not post or post.status != "published":
+        raise HTTPException(status_code=404, detail="文章不存在")
+    return post
+
+
+def get_post_by_id(session: Session, post_id: int, *, published_only: bool = False) -> dict:
+    post = require_published_post(session, post_id) if published_only else session.get(Post, post_id)
     if not post:
         raise HTTPException(status_code=404, detail="文章不存在")
     return _post_to_dict(post, session)
@@ -222,9 +230,7 @@ def count_posts(session: Session, status: str | None = None) -> int:
 
 
 def toggle_like(session: Session, post_id: int, unlike: bool = False) -> dict:
-    post = session.get(Post, post_id)
-    if not post:
-        raise HTTPException(404, "文章不存在")
+    post = require_published_post(session, post_id)
     post.likes = max(0, post.likes + (-1 if unlike else 1))
     session.add(post)
     session.commit()

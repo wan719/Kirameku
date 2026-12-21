@@ -1,0 +1,26 @@
+[Unit]
+Description=Kirameku private frontend
+After=network.target kirameku-api.service
+
+[Service]
+User=kirameku
+Group=kirameku
+WorkingDirectory=/opt/kirameku/current/frontend
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+Environment=KIRAMEKU_API_ORIGIN=http://127.0.0.1:8000
+ExecStart=/opt/kirameku/tools/node/bin/node --max-old-space-size=512 server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kirameku/cache
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

@@ -161,6 +161,10 @@ pnpm dev                          # 开发模式 → http://localhost:3000
 pnpm build && pnpm start
 ```
 
+## 私有发布
+
+Linux systemd 部署、版本化迁移、发布回滚和 PostgreSQL 备份恢复，见 [Kirameku 私有发布](deploy/README.md)。
+
 ## 环境变量
 
 `Kirameku-backend/.env`：

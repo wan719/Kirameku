@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import CommentCreate, CommentOut, CommentAdminUpdate
 from app.services import comment_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 from app.api.github_auth import get_github_user_optional
 
 router = APIRouter(prefix="/api/comments", tags=["评论"])
@@ -40,7 +40,7 @@ def admin_list_comments(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return comment_service.get_comments_admin(session, status, page, size)
 
@@ -50,7 +50,7 @@ def update_comment_status(
     comment_id: int,
     data: CommentAdminUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return comment_service.update_comment_status(session, comment_id, data.status)
 
@@ -69,7 +69,7 @@ def unlike_comment(comment_id: int, session: Session = Depends(get_session)):
 def delete_comment(
     comment_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     comment_service.delete_comment(session, comment_id)
     return {"ok": True}

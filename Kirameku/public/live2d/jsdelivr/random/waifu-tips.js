@@ -20,7 +20,21 @@
     msg = pick(msg);
     sessionStorage.setItem("waifu-text", _priority);
     const el = document.getElementById("waifu-tips");
-    el.innerHTML = msg;
+    el.replaceChildren();
+    let textContainer = el;
+    for (const part of String(msg).split(/(<span>|<\/span>|<br\s*\/?>)/i)) {
+      switch (part.toLowerCase()) {
+        case "<span>":
+          textContainer = document.createElement("span");
+          el.append(textContainer);
+          break;
+        case "</span>":
+          textContainer = el;
+          break;
+        default:
+          textContainer.append(/^<br\s*\/?>$/i.test(part) ? document.createElement("br") : part);
+      }
+    }
     el.classList.add("waifu-tips-active");
     tipTimer = setTimeout(() => {
       sessionStorage.removeItem("waifu-text");

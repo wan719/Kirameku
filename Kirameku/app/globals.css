@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+:root {
+  --font-geist-sans: "Geist Variable";
+  --font-geist-mono: "Geist Mono Variable";
+  --font-noto-serif-sc: "Noto Serif SC Variable";
+}
+
 /* Tailwind CSS 4 class-based dark mode */
 @custom-variant dark (&:where(.dark, .dark *));
 

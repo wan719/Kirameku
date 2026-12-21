@@ -3,3 +3,10 @@ allowBuilds:
   es5-ext: true
   esbuild: true
   typeit: true
+overrides:
+  "axios>follow-redirects": "1.16.2"
+  "axios>form-data": "4.0.6"
+  "cross-spawn@7": "7.1.2"
+  "nanoid@3": "3.3.18"
+  postcss: "8.5.23"
+  source-map-js: "1.2.2"

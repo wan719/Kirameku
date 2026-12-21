@@ -4,7 +4,7 @@ from sqlmodel import Session
 from app.deps import get_session
 from app.schemas import ProjectCreate, ProjectUpdate, ProjectOut
 from app.services import project_service
-from app.deps import get_current_user
+from app.deps import get_current_admin
 
 router = APIRouter(prefix="/api/projects", tags=["项目"])
 
@@ -23,7 +23,7 @@ def get_project(slug: str, session: Session = Depends(get_session)):
 def create_project(
     data: ProjectCreate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return project_service.create_project(session, data)
 
@@ -33,7 +33,7 @@ def update_project(
     project_id: int,
     data: ProjectUpdate,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     return project_service.update_project(session, project_id, data)
 
@@ -42,7 +42,7 @@ def update_project(
 def delete_project(
     project_id: int,
     session: Session = Depends(get_session),
-    _: dict = Depends(get_current_user),
+    _: dict = Depends(get_current_admin),
 ):
     project_service.delete_project(session, project_id)
     return {"ok": True}

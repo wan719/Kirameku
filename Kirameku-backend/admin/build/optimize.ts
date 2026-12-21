@@ -18,7 +18,6 @@ const include = [
   "intro.js",
   "vue-i18n",
   "deep-chat",
-  "vxe-table",
   "vue-types",
   "js-cookie",
   "vue-tippy",

@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { siteConfig } from "@/siteConfig";
 import { marked } from "marked";
+import { sanitizeMarkdownHtml } from "@/lib/markdown-html";
 import type { PostItem } from "@/app/api/posts";
 
-export const revalidate = 3600;
-
-const BACKEND_URL = "http://127.0.0.1:8000";
+const BACKEND_URL = process.env.KIRAMEKU_API_ORIGIN || "http://127.0.0.1:8000";
+const fetchOptions = { next: { revalidate: 3600 } };
 
 const FEED_AUTHOR = `guh982719@gmail.com (${siteConfig.authorName})`;
 
@@ -14,9 +14,11 @@ interface PostDetail extends PostItem {
 }
 
 export async function GET() {
+  await connection();
   try {
     const listRes = await fetch(
-      `${BACKEND_URL}/api/posts?status=published&size=10`
+      `${BACKEND_URL}/api/posts?status=published&size=10`,
+      fetchOptions
     );
     if (!listRes.ok) throw new Error(`Backend returned ${listRes.status}`);
     const posts: PostItem[] = await listRes.json();
@@ -24,7 +26,7 @@ export async function GET() {
     // 并行拉取每篇文章的全文（markdown content）
     const detailResults = await Promise.allSettled(
       posts.map((p) =>
-        fetch(`${BACKEND_URL}/api/posts/${p.slug}`).then(
+        fetch(`${BACKEND_URL}/api/posts/${encodeURIComponent(p.slug)}`, fetchOptions).then(
           (r) => r.json() as Promise<PostDetail>
         )
       )
@@ -47,11 +49,11 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${escapeXml(siteConfig.title)}</title>
-    <link>${siteConfig.url}</link>
+    <link>${escapeXml(siteConfig.url)}</link>
     <description>${escapeXml(siteConfig.bio)}</description>
     <language>zh-CN</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${siteConfig.url}/feed" rel="self" type="application/rss+xml"/>
+    <atom:link href="${escapeXml(`${siteConfig.url}/feed`)}" rel="self" type="application/rss+xml"/>
     <generator>Next.js</generator>
 ${items}
   </channel>
@@ -72,7 +74,7 @@ async function generateItem(
   post: PostItem,
   detail: PostDetail | null
 ): Promise<string> {
-  const postUrl = `${siteConfig.url}/posts/${post.slug}`;
+  const postUrl = escapeXml(`${siteConfig.url}/posts/${encodeURIComponent(post.slug)}`);
   const pubDate = post.published_at
     ? new Date(post.published_at).toUTCString()
     : new Date(post.created_at).toUTCString();
@@ -85,18 +87,18 @@ async function generateItem(
   let contentHtml = "";
   if (detail?.content) {
     try {
-      contentHtml = await marked.parse(detail.content);
+      contentHtml = sanitizeMarkdownHtml(await marked.parse(detail.content));
     } catch {
       contentHtml = escapeXml(detail.content);
     }
   }
 
   return `    <item>
-      <title><![CDATA[${post.title}]]></title>
+      <title>${escapeXml(post.title)}</title>
       <link>${postUrl}</link>
       <guid isPermaLink="true">${postUrl}</guid>
-      <description><![CDATA[${post.description || ""}]]></description>
-      <content:encoded><![CDATA[${contentHtml}]]></content:encoded>
+      <description>${escapeXml(post.description || "")}</description>
+      <content:encoded>${escapeXml(contentHtml)}</content:encoded>
       <pubDate>${pubDate}</pubDate>
       <author>${escapeXml(FEED_AUTHOR)}</author>${categories ? `\n${categories}` : ""}
     </item>`;

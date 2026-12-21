@@ -49,14 +49,14 @@ export const getAdminChatters = (params?: {
 
 /** 获取说说总数 */
 export const getChatterCount = (status?: string) => {
-  return http.request<{ count: number }>("get", "/api/chatters/count", {
+  return http.request<{ count: number }>("get", "/api/chatters/admin/count", {
     params: { status }
   });
 };
 
 /** 获取说说详情 */
 export const getChatterById = (chatterId: number) => {
-  return http.request<ChatterItem>("get", `/api/chatters/${chatterId}`);
+  return http.request<ChatterItem>("get", `/api/chatters/admin/${chatterId}`);
 };
 
 /** 获取说说评论（公开） */

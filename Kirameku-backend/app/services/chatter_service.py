@@ -67,8 +67,15 @@ def get_chatters(
     ]
 
 
-def get_chatter_by_id(session: Session, chatter_id: int) -> dict:
-    c = session.get(Chatter, chatter_id)
+def require_published_chatter(session: Session, chatter_id: int) -> Chatter:
+    chatter = session.get(Chatter, chatter_id)
+    if not chatter or chatter.status != "published":
+        raise HTTPException(status_code=404, detail="说说不存在")
+    return chatter
+
+
+def get_chatter_by_id(session: Session, chatter_id: int, *, published_only: bool = False) -> dict:
+    c = require_published_chatter(session, chatter_id) if published_only else session.get(Chatter, chatter_id)
     if not c:
         raise HTTPException(status_code=404, detail="说说不存在")
     return {
@@ -120,7 +127,7 @@ def update_chatter(session: Session, chatter_id: int, data: ChatterUpdate) -> di
     return get_chatter_by_id(session, c.id)
 
 
-def count_chatters(session: Session, status: str = "published") -> int:
+def count_chatters(session: Session, status: str | None = "published") -> int:
     q = select(func.count(Chatter.id))
     if status:
         q = q.where(Chatter.status == status)
@@ -136,6 +143,7 @@ def delete_chatter(session: Session, chatter_id: int):
 
 
 def get_chatter_comments(session: Session, chatter_id: int) -> list[dict]:
+    require_published_chatter(session, chatter_id)
     rows = list(
         session.exec(
             select(ChatterComment)
@@ -166,14 +174,11 @@ def create_chatter_comment(
     if not github_user:
         raise HTTPException(401, "请先登录 GitHub")
 
+    c = require_published_chatter(session, data.chatter_id)
     if data.parent_id:
         parent = session.get(ChatterComment, data.parent_id)
-        if not parent:
+        if not parent or parent.chatter_id != data.chatter_id or parent.status != "approved":
             raise HTTPException(404, "被回复的评论不存在")
-
-    c = session.get(Chatter, data.chatter_id)
-    if not c:
-        raise HTTPException(status_code=404, detail="说说不存在")
 
     comment = ChatterComment(
         chatter_id=data.chatter_id,
@@ -226,9 +231,7 @@ def delete_chatter_comment(session: Session, comment_id: int):
 
 
 def toggle_like(session: Session, chatter_id: int, unlike: bool = False) -> dict:
-    c = session.get(Chatter, chatter_id)
-    if not c:
-        raise HTTPException(404, "说说不存在")
+    c = require_published_chatter(session, chatter_id)
     c.likes = max(0, c.likes + (-1 if unlike else 1))
     session.add(c)
     session.commit()
@@ -238,8 +241,9 @@ def toggle_like(session: Session, chatter_id: int, unlike: bool = False) -> dict
 
 def toggle_comment_like(session: Session, comment_id: int, unlike: bool = False) -> dict:
     c = session.get(ChatterComment, comment_id)
-    if not c:
+    if not c or c.status != "approved":
         raise HTTPException(404, "评论不存在")
+    require_published_chatter(session, c.chatter_id)
     c.likes = max(0, c.likes + (-1 if unlike else 1))
     session.add(c)
     session.commit()
