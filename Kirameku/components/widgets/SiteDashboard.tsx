@@ -56,16 +56,6 @@ export default function SiteDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-center md:justify-end">
-          {siteConfig.icpConfig?.name && (
-            <a
-              href={siteConfig.icpConfig.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-indigo-500 transition-colors border-b border-dashed border-slate-400 dark:border-slate-500 pb-0.5"
-            >
-              {siteConfig.icpConfig.name}
-            </a>
-          )}
           {siteConfig.moeIcpConfig?.name && (
             <a
               href={siteConfig.moeIcpConfig.link}

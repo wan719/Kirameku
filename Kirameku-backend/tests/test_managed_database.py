@@ -48,3 +48,23 @@ class ManagedDatabaseTests(unittest.TestCase):
         self.assertEqual(inspect(self.engine).get_table_names(), ["project"])
         with self.engine.connect() as connection:
             self.assertEqual(connection.exec_driver_sql("SELECT id FROM project").scalar_one(), 15)
+
+    def test_migration_keeps_legacy_delete_actions(self):
+        migrate(self.engine)
+        inspector = inspect(self.engine)
+        expected = {
+            "bookmark_site": {"category_id": "CASCADE"},
+            "chatter_comment": {"chatter_id": "CASCADE", "parent_id": "CASCADE", "github_user_id": "SET NULL"},
+            "comment": {"post_id": "CASCADE", "parent_id": "CASCADE", "github_user_id": "SET NULL"},
+            "message": {"parent_id": "CASCADE", "github_user_id": "SET NULL"},
+            "photo": {"album_id": "CASCADE"},
+            "post": {"category_id": "SET NULL"},
+            "post_tag": {"post_id": "CASCADE", "tag_id": "CASCADE"},
+        }
+        for table, actions in expected.items():
+            with self.subTest(table=table):
+                actual = {
+                    foreign_key["constrained_columns"][0]: foreign_key["options"].get("ondelete")
+                    for foreign_key in inspector.get_foreign_keys(table)
+                }
+                self.assertEqual(actual, actions)
