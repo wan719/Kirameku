@@ -70,6 +70,11 @@ async function onSearch() {
   loading.value = true;
   try {
     dataList.value = await getProjects();
+  } catch (e: any) {
+    dataList.value = [];
+    message(e?.message ?? "项目加载失败，请检查后端服务和项目接口", {
+      type: "error"
+    });
   } finally {
     loading.value = false;
   }
