@@ -160,7 +160,7 @@
         Live2D.captureFrame = true;
       }
     },
-    info: { icon: SVG.info, callback: () => { open("https://hiromu.top/"); } },
+    info: { icon: SVG.info, callback: () => { open("https://kirameku.art/"); } },
     quit: {
       icon: SVG.quit,
       callback: () => {

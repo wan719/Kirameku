@@ -53,7 +53,7 @@ export const siteConfig = {
   // 站点信息
   buildDate: "2026-05-07T12:00:00",
   footerBadges: [
-    { name: "Next.js 15", color: "text-sky-500" },
+    { name: "Next.js 16", color: "text-sky-500" },
     { name: "React 19", color: "text-cyan-400" },
     { name: "Tailwind 4", color: "text-teal-400" },
   ],
