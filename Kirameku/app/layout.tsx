@@ -78,6 +78,12 @@ export default function RootLayout({
                   <main className="flex-1 pt-16">
                     {children}
                   </main>
+                  <footer className="relative py-6 text-center text-sm">
+                    <a href={siteConfig.icpConfig.link} target="_blank" rel="noopener noreferrer"
+                      className="rounded bg-white/90 px-3 py-1 text-slate-800 hover:underline dark:bg-slate-900/90 dark:text-slate-100">
+                      {siteConfig.icpConfig.name}
+                    </a>
+                  </footer>
                   <ClientWidgets />
                 </ToastProvider>
               </MusicProvider>
